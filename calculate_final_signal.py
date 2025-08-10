@@ -1,9 +1,3 @@
-#!/usr/bin/env python
-# coding: utf-8
-
-# In[1]:
-
-
 import pandas as pd
 import os
 from matplotlib import pyplot as pp
@@ -15,24 +9,34 @@ from datetime import datetime, timedelta
 
 # ### Funcions
 
-# In[2]:
+def read_local_stock_files(stock_data_path, rename_columns = False):
 
-
-def read_local_stock_files():
-    stock_data_path = '.\\Stock Data'
     stock_files = os.listdir(stock_data_path)
-    df = [pd.read_csv(os.path.join(stock_data_path, stock_files[x])) for x in range(len(stock_files))]
-    
+    df_list = [pd.read_csv(os.path.join(stock_data_path, stock_files[x])) for x in range(len(stock_files))]
+    processed_list = []
     # Rename columns, to be able to reference them
 
-    replacable = (' ', '(', ')')
-    replace_with = '_'
+    for df in df_list:
+        if rename_columns:
+            rename_map = {
+                'Név': 'Name',
+                'Dátum': 'Date',
+                'Utolsó ár': 'Close'
+            }
 
-    for rep in replacable:
-        for category in df:
-            category.columns = [column.replace(rep, replace_with) for column in category.columns]
+            # Only rename columns that exist
+            existing_renames = {k: v for k, v in rename_map.items() if k in df.columns}
+            df = df.rename(columns=existing_renames)
+
+        # Keep only selected columns
+        desired_columns = ['Name', 'Date', 'Close']
+        available_columns = [col for col in desired_columns if col in df.columns]
+
+        df = df[available_columns]
+        processed_list.append(df)
+
             
-    return df
+    return processed_list
 
 
 # Set Moving Avarage indicators with pandas window function
@@ -203,9 +207,12 @@ def visualize_signals(e_stock, lookback_range = config.lookback_range, MA_length
     pp.xticks(e_stock['Dátum'].groupby(e_stock['Dátum'].astype(str).str[:7]).min())
     pp.setp(pp.gca().xaxis.get_majorticklabels(),'rotation', 90)
     
-def calculate_final_signal_all(MA_lengths = config.MA_lengths, LR_lengths = config.LR_lengths, lookback_range = config.lookback_range):
+def calculate_final_signal_all(source, MA_lengths = config.MA_lengths, LR_lengths = config.LR_lengths, lookback_range = config.lookback_range):
     
-    df = read_local_stock_files()
+    if source == 'BET':
+        df = read_local_stock_files(config.PATH_BET, True)
+    elif source == 'XETRA':
+        df = read_local_stock_files(config.PATH_XETRA, False)
 
     stocks_with_final_signal = []
     stocks_with_other_signal = []
@@ -233,16 +240,3 @@ def calculate_final_signal_all(MA_lengths = config.MA_lengths, LR_lengths = conf
                     stocks_with_no_recent_signal.append(e_stock)
                 
     return stocks_with_final_signal, stocks_with_other_signal, stocks_with_no_recent_signal
-
-
-# In[1]:
-
-
-#! jupyter nbconvert --to script calculate_final_signal.ipynb
-
-
-# In[ ]:
-
-
-
-

@@ -85,7 +85,7 @@ def fill_sections(security_category, first, BET_parameter):
 def get_BET_data(start_date = config.start_date, end_date = config.end_date, security_categories = config.security_categories, delete_current = True):
     
     # Clear out download directory
-    stock_data_path = os.getcwd() + '\\Stock Data'
+    stock_data_path = os.getcwd() + config.PATH_BET
     if delete_current:
         [os.remove(stock_data_path+'\\'+stock_file) for stock_file in os.listdir(stock_data_path)]
     
@@ -138,7 +138,7 @@ def get_BET_data(start_date = config.start_date, end_date = config.end_date, sec
 def get_XETRA_data(period = '2y', interval = '1d', tickers = config.xetra_ticker_list, delete_current = False):
     
     # Clear out download directory
-    stock_data_path = os.getcwd() + '/Stock Data/XETRA/'
+    stock_data_path = os.getcwd() + config.PATH_XETRA
     if delete_current:
         [os.remove(stock_data_path+'\\'+stock_file) for stock_file in os.listdir(stock_data_path)]
     
