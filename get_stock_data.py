@@ -1,20 +1,12 @@
-#!/usr/bin/env python
-# coding: utf-8
-
-# In[1]:
-
-
-from selenium import webdriver
-from selenium.webdriver.common.keys import Keys
-from selenium.webdriver.support import expected_conditions as EC
+#from selenium import webdriver
+#from selenium.webdriver.common.keys import Keys
+#from selenium.webdriver.support import expected_conditions as EC
 
 from datetime import datetime, timedelta
 from time import sleep
 import os
 import config
-
-
-# In[2]:
+import yfinance as yf
 
 
 def close_pop_up():
@@ -26,9 +18,6 @@ def close_pop_up():
 
     cookie_button.click()
     ticker_button.click()
-
-
-# In[3]:
 
 
 def adatletoltes_section(idoszakos_bontas_value, start_date_formatted, end_date_formatted, adatforma_value, adattipus_value):
@@ -65,9 +54,6 @@ def adatletoltes_section(idoszakos_bontas_value, start_date_formatted, end_date_
     adattipus_category.click()
 
 
-# In[4]:
-
-
 def fill_sections(security_category, first, BET_parameter):
     
     # Indicator check to only open up accordion once
@@ -94,9 +80,6 @@ def fill_sections(security_category, first, BET_parameter):
     
     section_button = driver.find_element_by_id(BET_parameter[3])
     section_button.click()
-
-
-# In[8]:
 
 
 def get_BET_data(start_date = config.start_date, end_date = config.end_date, security_categories = config.security_categories, delete_current = True):
@@ -152,7 +135,37 @@ def get_BET_data(start_date = config.start_date, end_date = config.end_date, sec
     return str(len(os.listdir(stock_data_path)))+'/'+str(sum(len(x) for x in security_categories.values()))+ ' files downloaded.'
 
 
-# In[9]:
+def get_XETRA_data(period = '2y', interval = '1d', tickers = config.xetra_ticker_list, delete_current = False):
+    
+    # Clear out download directory
+    stock_data_path = os.getcwd() + '/Stock Data/XETRA/'
+    if delete_current:
+        [os.remove(stock_data_path+'\\'+stock_file) for stock_file in os.listdir(stock_data_path)]
+    
+    stock_data = yf.download(tickers = tickers, period = period, interval = interval, group_by = 'ticker')
+
+    [stock_data[ticker].to_csv(stock_data_path+ticker+".csv") for ticker in config.xetra_ticker_list]
+
+    #return str(len(os.listdir(stock_data_path)))+'/'+str(sum(len(x) for x in security_categories.values()))+ ' files downloaded.'
+
+def get_stock_data (source, delete_current):
+
+    if source == 'BET':
+        ## Declare variables
+
+        # Max date range is 6 years
+        end_date = datetime.today() - timedelta(days=1)
+        start_date = end_date - timedelta(days=2*365)
+        end_date_formatted, start_date_formatted = end_date.strftime("%Y.%m.%d."), start_date.strftime("%Y.%m.%d.")
+    
+        # Download stock data
+    
+        message = get_BET_data(start_date_formatted, end_date_formatted, security_categories = config.security_categories)
+        print(message)
+
+    elif source == 'XETRA':
+
+        get_XETRA_data(period = '2y', interval = '1d', tickers = config.xetra_ticker_list, delete_current = delete_current)
 
 
 ### Main
