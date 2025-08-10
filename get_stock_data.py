@@ -135,17 +135,26 @@ def get_BET_data(start_date = config.start_date, end_date = config.end_date, sec
     return str(len(os.listdir(stock_data_path)))+'/'+str(sum(len(x) for x in security_categories.values()))+ ' files downloaded.'
 
 
-def get_XETRA_data(period = '2y', interval = '1d', tickers = config.xetra_ticker_list, delete_current = False):
+def get_XETRA_data(period = '1y', interval = '1d', tickers = config.xetra_ticker_list, delete_current = False):
     
     # Clear out download directory
     stock_data_path = os.getcwd() + config.PATH_XETRA
     if delete_current:
         [os.remove(stock_data_path+'\\'+stock_file) for stock_file in os.listdir(stock_data_path)]
     
-    stock_data = yf.download(tickers = tickers, period = period, interval = interval, group_by = 'column')
+    batch_size = 100
+    tickers_split = [tickers[i:i + batch_size] for i in range(0, len(tickers), batch_size)]
 
-    stock_data['Close'].to_csv(stock_data_path+"XETRA_close.csv")
+    print(f"Batch size: {len(tickers_split)}", end="\n")
 
+    for idx, tickers in enumerate(tickers_split):
+        stock_data = yf.download(tickers = tickers, period = period, interval = interval, group_by = 'column')
+
+        filename = f"{stock_data_path}XETRA_close_{idx+1}.csv"
+        stock_data['Close'].to_csv(filename)
+        print(f"Batch {idx+1} saved.", end="\n")
+
+    print(f"All batches downloaded.", end="\n")
 
 def get_stock_data (source, delete_current):
 
@@ -164,7 +173,7 @@ def get_stock_data (source, delete_current):
 
     elif source == 'XETRA':
 
-        get_XETRA_data(period = '2y', interval = '1d', tickers = config.xetra_ticker_list, delete_current = delete_current)
+        get_XETRA_data(period = '1y', interval = '1d', tickers = config.xetra_ticker_list, delete_current = delete_current)
 
 
 ### Main

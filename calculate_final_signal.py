@@ -45,7 +45,7 @@ def read_local_stock_files(source_exchange):
     elif source_exchange == 'XETRA':
 
         for df in df_list:
-            df_melted = df_list[0].melt(id_vars='Date', var_name='Name', value_name='Close')
+            df_melted = df.melt(id_vars='Date', var_name='Name', value_name='Close')
             processed_list.append(df_melted)
             
     return processed_list
