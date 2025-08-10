@@ -142,11 +142,10 @@ def get_XETRA_data(period = '2y', interval = '1d', tickers = config.xetra_ticker
     if delete_current:
         [os.remove(stock_data_path+'\\'+stock_file) for stock_file in os.listdir(stock_data_path)]
     
-    stock_data = yf.download(tickers = tickers, period = period, interval = interval, group_by = 'ticker')
+    stock_data = yf.download(tickers = tickers, period = period, interval = interval, group_by = 'column')
 
-    [stock_data[ticker].to_csv(stock_data_path+ticker+".csv") for ticker in config.xetra_ticker_list]
+    stock_data['Close'].to_csv(stock_data_path+"XETRA_close.csv")
 
-    #return str(len(os.listdir(stock_data_path)))+'/'+str(sum(len(x) for x in security_categories.values()))+ ' files downloaded.'
 
 def get_stock_data (source, delete_current):
 

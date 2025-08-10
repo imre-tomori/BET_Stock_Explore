@@ -9,15 +9,22 @@ from datetime import datetime, timedelta
 
 # ### Funcions
 
-def read_local_stock_files(stock_data_path, rename_columns = False):
+def read_local_stock_files(source_exchange):
+
+    if source_exchange == 'BET':
+        stock_data_path = config.PATH_BET
+    elif source_exchange == 'XETRA':
+        stock_data_path = config.PATH_XETRA
 
     stock_files = os.listdir(stock_data_path)
     df_list = [pd.read_csv(os.path.join(stock_data_path, stock_files[x])) for x in range(len(stock_files))]
     processed_list = []
+    
     # Rename columns, to be able to reference them
 
-    for df in df_list:
-        if rename_columns:
+    if source_exchange == 'BET':
+
+        for df in df_list:
             rename_map = {
                 'Név': 'Name',
                 'Dátum': 'Date',
@@ -35,6 +42,11 @@ def read_local_stock_files(stock_data_path, rename_columns = False):
         df = df[available_columns]
         processed_list.append(df)
 
+    elif source_exchange == 'XETRA':
+
+        for df in df_list:
+            df_melted = df_list[0].melt(id_vars='Date', var_name='Name', value_name='Close')
+            processed_list.append(df_melted)
             
     return processed_list
 
@@ -207,12 +219,9 @@ def visualize_signals(e_stock, lookback_range = config.lookback_range, MA_length
     pp.xticks(e_stock['Dátum'].groupby(e_stock['Dátum'].astype(str).str[:7]).min())
     pp.setp(pp.gca().xaxis.get_majorticklabels(),'rotation', 90)
     
-def calculate_final_signal_all(source, MA_lengths = config.MA_lengths, LR_lengths = config.LR_lengths, lookback_range = config.lookback_range):
+def calculate_final_signal_all(source_exchange, MA_lengths = config.MA_lengths, LR_lengths = config.LR_lengths, lookback_range = config.lookback_range):
     
-    if source == 'BET':
-        df = read_local_stock_files(config.PATH_BET, True)
-    elif source == 'XETRA':
-        df = read_local_stock_files(config.PATH_XETRA, False)
+    df = read_local_stock_files(source_exchange)
 
     stocks_with_final_signal = []
     stocks_with_other_signal = []
