@@ -10,11 +10,12 @@ from matplotlib import pyplot as pp
 from sklearn import linear_model
 import numpy as np
 import config
+from datetime import datetime, timedelta
 
 
 # ### Funcions
 
-# In[5]:
+# In[2]:
 
 
 def read_local_stock_files():
@@ -175,7 +176,7 @@ def visualize_signals(e_stock, lookback_range = config.lookback_range, MA_length
     pp.plot(e_stock['Dátum'], e_stock['Utolsó_ár'])
     pp.title(label = e_stock['Név'].unique())
     
-    pp.axvline(e_stock['Dátum'][-lookback_range:-lookback_range+1])
+    #pp.axvline(e_stock['Dátum'][-lookback_range:-lookback_range+1])
     
     #Indicators
     pp.plot(e_stock['Dátum'], e_stock['EMA_0'], label='EMA ' + str(MA_lengths['EMA_0']), color='red')
@@ -216,17 +217,32 @@ def calculate_final_signal_all(MA_lengths = config.MA_lengths, LR_lengths = conf
             e_stock = example_stock[['Név', 'Dátum', 'Utolsó_ár']][example_stock.Utolsó_ár.notna()].sort_values(by='Dátum')
             e_stock['Dátum'] = pd.to_datetime(e_stock['Dátum'])
 
-            set_indicators(e_stock, MA_lengths, LR_lengths)
-            calc_final_signal(e_stock)
+            max_date = e_stock['Dátum'].max()
+            if max_date > datetime.today() - timedelta(days=config.calculate_range):
 
-            f_stock = e_stock[-lookback_range:]
+                set_indicators(e_stock, MA_lengths, LR_lengths)
+                calc_final_signal(e_stock)
 
-            if f_stock[['Final_signal_buy', 'Final_signal_sell']].any().any():
-                stocks_with_final_signal.append(e_stock)
-            elif f_stock[['Buy_pre','Sell_pre', 'Buy_init', 'Sell_init', 'Buy_init_confirmed', 'Sell_init_confirmed']].any().any():
-                stocks_with_other_signal.append(e_stock)
-            else:
-                stocks_with_no_recent_signal.append(e_stock)
+                f_stock = e_stock[-lookback_range:]
+
+                if f_stock[['Final_signal_buy', 'Final_signal_sell']].any().any():
+                    stocks_with_final_signal.append(e_stock)
+                elif f_stock[['Buy_pre','Sell_pre', 'Buy_init', 'Sell_init', 'Buy_init_confirmed', 'Sell_init_confirmed']].any().any():
+                    stocks_with_other_signal.append(e_stock)
+                else:
+                    stocks_with_no_recent_signal.append(e_stock)
                 
     return stocks_with_final_signal, stocks_with_other_signal, stocks_with_no_recent_signal
+
+
+# In[1]:
+
+
+#! jupyter nbconvert --to script calculate_final_signal.ipynb
+
+
+# In[ ]:
+
+
+
 
