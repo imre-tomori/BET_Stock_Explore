@@ -2,8 +2,8 @@ from datetime import datetime, timedelta
 
 ### Paths
 
-PATH_BET = '.\\Stock Data\\BET\\'
-PATH_XETRA = '.\\Stock Data\\XETRA\\'
+PATH_BET = './Stock Data/BET/'
+PATH_XETRA = './Stock Data/XETRA/'
 
 ### Download section
 
